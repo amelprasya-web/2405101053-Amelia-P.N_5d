@@ -1,0 +1,1336 @@
+
+<script src="script.js">
+// ==========================================
+// DATA PRODUK ROTIKITA
+// ==========================================
+
+let rotiCatalog = [
+  {
+    id: 1,
+    name: "Roti Sobek Cokelat Keju",
+    category: "Roti Sobek & Tawar",
+    price: 24000,
+    img: "https://images.unsplash.com/photo-1586444248902-2f64eddc13df?auto=format&fit=crop&w=600&q=80",
+    desc: "Roti sobek lembut dengan isian cokelat lumer dan taburan keju gurih."
+  },
+  {
+    id: 2,
+    name: "Butter Croissant",
+    category: "Pastry & Croissant",
+    price: 18000,
+    img: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80",
+    desc: "Lapisan pastry renyah di luar dan bersarang lembut dengan aroma mentega."
+  },
+  {
+    id: 3,
+    name: "Roti Abon Sapi Pedas",
+    category: "Roti Manis",
+    price: 14000,
+    img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
+    desc: "Roti manis empuk berlapis saus gurih dan abon sapi pilihan."
+  },
+  {
+    id: 4,
+    name: "Cinnamon Roll Glaze",
+    category: "Roti Manis",
+    price: 19000,
+    img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=600&q=80",
+    desc: "Gulungan roti kayu manis hangat dengan glaze manis lembut."
+  },
+  {
+    id: 5,
+    name: "Roti Tawar Gandum Utuh",
+    category: "Roti Sobek & Tawar",
+    price: 20000,
+    img: "https://images.unsplash.com/photo-1549931319-a545dcf3bc73?auto=format&fit=crop&w=600&q=80",
+    desc: "Roti tawar padat serat cocok untuk sarapan sehat dan toast."
+  },
+  {
+    id: 6,
+    name: "Almond Danish Pastry",
+    category: "Pastry & Croissant",
+    price: 21000,
+    img: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?auto=format&fit=crop&w=600&q=80",
+    desc: "Pastry renyah dengan krim almond dan irisan kacang almond panggang."
+  }
+];
+
+// ==========================================
+// DATA RUTE GPS INDONESIA
+// ==========================================
+
+const indonesiaRoutes = {
+  jakarta: {
+    label: "DKI Jakarta",
+    etaMin: 12,
+    points: [
+      { lat: -6.193125, lng: 106.821810, loc: "Jl. M.H. Thamrin, Jakarta Pusat" },
+      { lat: -6.195610, lng: 106.822950, loc: "Bundaran HI, Jakarta Pusat" },
+      { lat: -6.198420, lng: 106.825480, loc: "Jl. Imam Bonjol, Menteng" },
+      { lat: -6.201890, lng: 106.832640, loc: "Jl. Teuku Umar, Menteng" }
+    ]
+  },
+
+  surabaya: {
+    label: "Jawa Timur (Surabaya)",
+    etaMin: 14,
+    points: [
+      { lat: -7.257472, lng: 112.737755, loc: "Jl. Tunjungan, Genteng, Surabaya" },
+      { lat: -7.260820, lng: 112.739910, loc: "Jl. Gubernur Suryo, Surabaya" },
+      { lat: -7.264150, lng: 112.743480, loc: "Jl. Panglima Sudirman, Surabaya" },
+      { lat: -7.266800, lng: 112.748900, loc: "Jl. Pemuda, Embong Kaliasin" }
+    ]
+  },
+
+  yogyakarta: {
+    label: "DI Yogyakarta",
+    etaMin: 11,
+    points: [
+      { lat: -7.792576, lng: 110.365843, loc: "Jl. Malioboro, Yogyakarta" },
+      { lat: -7.789410, lng: 110.366310, loc: "Jl. Margo Utomo, Yogyakarta" },
+      { lat: -7.783210, lng: 110.367120, loc: "Tugu Pal Putih, Yogyakarta" },
+      { lat: -7.783050, lng: 110.375500, loc: "Jl. Jenderal Sudirman, Yogyakarta" }
+    ]
+  },
+
+  jepara: {
+    label: "Jawa Tengah (Jepara)",
+    etaMin: 10,
+    points: [
+      { lat: -6.588752, lng: 110.668412, loc: "Jl. Pemuda, Kauman, Jepara" },
+      { lat: -6.590610, lng: 110.666920, loc: "Alun-Alun Jepara" },
+      { lat: -6.592840, lng: 110.664710, loc: "Jl. R.A. Kartini, Jepara" },
+      { lat: -6.595900, lng: 110.660800, loc: "Kec. Jepara, Jawa Tengah" }
+    ]
+  }
+};
+
+// ==========================================
+// DATA KERANJANG DAN PESANAN
+// ==========================================
+
+let cart = [];
+
+let orders = [
+  {
+    id: "RT-1001",
+    customer: "Rina Wulandari",
+    city: "jakarta",
+    address: "Jl. Teuku Umar No. 14, Menteng",
+    items: [
+      {
+        name: "Roti Sobek Cokelat Keju",
+        qty: 2,
+        price: 24000
+      }
+    ],
+    total: 48000,
+    payment: "DANA / E-Wallet",
+    paidStatus: "Lunas",
+    deliveryStatus: "Dalam Pengantaran GPS"
+  }
+];
+
+let currentFilter = "Semua";
+let gpsTimer = null;
+let segIdx = 0;
+let segStep = 0;
+
+// ==========================================
+// FORMAT RUPIAH
+// ==========================================
+
+function formatRp(num) {
+  return "Rp " + Number(num).toLocaleString("id-ID");
+}
+
+// ==========================================
+// LOGIN ADMIN
+// ==========================================
+
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "admin123";
+
+let pendingAdminPage = false;
+
+function openAdminLogin() {
+  document.getElementById("admin-login-error")
+    .classList.remove("show");
+
+  document.getElementById("admin-login-overlay")
+    .classList.add("open");
+
+  setTimeout(() => {
+    document.getElementById("admin-login-username").focus();
+  }, 50);
+}
+
+function closeAdminLogin() {
+  document.getElementById("admin-login-overlay")
+    .classList.remove("open");
+
+  pendingAdminPage = false;
+}
+
+document.getElementById("admin-login-form")
+  .addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const username = document
+      .getElementById("admin-login-username")
+      .value.trim();
+
+    const password = document
+      .getElementById("admin-login-password")
+      .value;
+
+    if (
+      username === ADMIN_USERNAME &&
+      password === ADMIN_PASSWORD
+    ) {
+      sessionStorage.setItem(
+        "rotikitaAdminAuthenticated",
+        "true"
+      );
+
+      document.getElementById("admin-login-form").reset();
+
+      closeAdminLogin();
+      switchPage("admin");
+
+    } else {
+
+      document.getElementById("admin-login-error")
+        .classList.add("show");
+
+      document.getElementById("admin-login-password")
+        .value = "";
+
+      document.getElementById("admin-login-password")
+        .focus();
+    }
+  });
+
+function adminLogout() {
+
+  sessionStorage.removeItem(
+    "rotikitaAdminAuthenticated"
+  );
+
+  switchPage("home");
+
+  alert("Anda telah keluar dari Panel Admin.");
+}
+
+// ==========================================
+// NAVIGASI HALAMAN
+// ==========================================
+
+function switchPage(pageKey) {
+
+  if (
+    pageKey === "admin" &&
+    sessionStorage.getItem("rotikitaAdminAuthenticated") !== "true"
+  ) {
+    pendingAdminPage = true;
+    openAdminLogin();
+    return;
+  }
+
+  document.querySelectorAll(".page-view")
+    .forEach(p => p.classList.remove("active"));
+
+  document.querySelectorAll(".nav-btn")
+    .forEach(b => b.classList.remove("active"));
+
+  document.getElementById("page-" + pageKey)
+    .classList.add("active");
+
+  const activeTab = document.getElementById("tab-" + pageKey);
+
+  if (activeTab) {
+    activeTab.classList.add("active");
+  }
+
+  if (pageKey === "lacak") {
+    initMap();
+  } else if (pageKey === "admin") {
+    renderAdmin();
+  }
+}
+
+// ==========================================
+// MENAMPILKAN PRODUK ROTI
+// ==========================================
+
+function renderRotiCards(list, targetId) {
+
+  const el = document.getElementById(targetId);
+
+  el.innerHTML = list.map(item => `
+    <article class="product-card">
+
+      <img
+        src="${item.img}"
+        alt="${item.name}"
+        class="product-img"
+        loading="lazy"
+      >
+
+      <div class="product-body">
+
+        <span class="product-cat">
+          ${item.category}
+        </span>
+
+        <h3 class="product-name">
+          ${item.name}
+        </h3>
+
+        <p class="product-desc">
+          ${item.desc}
+        </p>
+
+        <div class="product-footer">
+
+          <span class="product-price">
+            ${formatRp(item.price)}
+          </span>
+
+          <button
+            type="button"
+            class="btn-primary"
+            style="padding:8px 14px;font-size:12px;"
+            onclick="addRotiToCart(${item.id})"
+          >
+            <i class="fa-solid fa-cart-plus"></i>
+            Pesan
+          </button>
+
+        </div>
+      </div>
+
+    </article>
+  `).join("");
+}
+
+// ==========================================
+// FILTER KATEGORI ROTI
+// ==========================================
+
+function filterRoti(cat, btn) {
+
+  currentFilter = cat;
+
+  document.querySelectorAll(".filter-chip")
+    .forEach(c => c.classList.remove("active"));
+
+  if (btn) {
+    btn.classList.add("active");
+  }
+
+  const filtered =
+    cat === "Semua"
+      ? rotiCatalog
+      : rotiCatalog.filter(r => r.category === cat);
+
+  renderRotiCards(filtered, "catalog-roti-grid");
+}
+
+// ==========================================
+// KERANJANG PEMBELIAN
+// ==========================================
+
+function toggleCart(open) {
+
+  document.getElementById("cart-drawer")
+    .classList.toggle("open", open);
+
+  renderCart();
+}
+
+function addRotiToCart(id) {
+
+  const prod = rotiCatalog.find(r => r.id === id);
+
+  if (!prod) return;
+
+  const found = cart.find(c => c.id === id);
+
+  if (found) {
+    found.qty += 1;
+  } else {
+    cart.push({
+      ...prod,
+      qty: 1
+    });
+  }
+
+  updateCartBadge();
+  toggleCart(true);
+}
+
+function changeCartQty(id, delta) {
+
+  const idx = cart.findIndex(c => c.id === id);
+
+  if (idx === -1) return;
+
+  cart[idx].qty += delta;
+
+  if (cart[idx].qty <= 0) {
+    cart.splice(idx, 1);
+  }
+
+  updateCartBadge();
+  renderCart();
+}
+
+function updateCartBadge() {
+
+  const totalQty = cart.reduce(
+    (s, i) => s + i.qty,
+    0
+  );
+
+  document.getElementById("cart-badge")
+    .textContent = totalQty;
+}
+
+function renderCart() {
+
+  const listEl = document.getElementById("cart-items-list");
+  const totalEl = document.getElementById("cart-total-text");
+
+  if (cart.length === 0) {
+
+    listEl.innerHTML = `
+      <p style="color:var(--text-muted);font-size:13px;text-align:center;padding:24px 0;">
+        Keranjang masih kosong. Silakan pilih produk roti.
+      </p>
+    `;
+
+    totalEl.textContent = "Rp 0";
+    return;
+  }
+
+  let total = 0;
+
+  listEl.innerHTML = cart.map(item => {
+
+    total += item.price * item.qty;
+
+    return `
+      <div class="cart-item">
+
+        <div>
+          <div style="font-weight:700;font-size:13px;">
+            ${item.name}
+          </div>
+
+          <small style="color:var(--accent);font-weight:700;">
+            ${formatRp(item.price)} x ${item.qty}
+          </small>
+        </div>
+
+        <div class="qty-box">
+
+          <button
+            class="qty-btn"
+            onclick="changeCartQty(${item.id},-1)"
+          >-</button>
+
+          <span>${item.qty}</span>
+
+          <button
+            class="qty-btn"
+            onclick="changeCartQty(${item.id},1)"
+          >+</button>
+
+        </div>
+      </div>
+    `;
+
+  }).join("");
+
+  totalEl.textContent = formatRp(total);
+}
+
+// ==========================================
+// CHECKOUT DAN PEMBUATAN PESANAN
+// ==========================================
+
+function submitRotiOrder(e) {
+
+  e.preventDefault();
+
+  if (cart.length === 0) {
+    alert("Pilih minimal satu produk roti terlebih dahulu.");
+    return;
+  }
+
+  const customer = document
+    .getElementById("order-customer-name")
+    .value.trim();
+
+  const city = document
+    .getElementById("order-city")
+    .value;
+
+  const address = document
+    .getElementById("order-address")
+    .value.trim();
+
+  const payment = document
+    .getElementById("order-payment")
+    .value;
+
+  const total = cart.reduce(
+    (s, i) => s + i.price * i.qty,
+    0
+  );
+
+  const id = "RT-" + Math.floor(
+    1002 + Math.random() * 8997
+  );
+
+  orders.unshift({
+    id,
+    customer,
+    city,
+    address,
+    items: [...cart],
+    total,
+    payment,
+    paidStatus: "Lunas",
+    deliveryStatus: "Dalam Pengantaran GPS"
+  });
+
+  cart = [];
+
+  updateCartBadge();
+  renderCart();
+
+  document.getElementById("checkout-form").reset();
+
+  toggleCart(false);
+
+  document.getElementById("track-id-input").value = id;
+  document.getElementById("gps-city-select").value = city;
+  document.getElementById("gps-dest-input").value = address;
+
+  switchPage("lacak");
+
+  setTimeout(() => {
+    loadOrderToGPS();
+    startGPSTracking();
+  }, 250);
+}
+
+// ==========================================
+// KOORDINAT VISUAL PETA GPS
+// ==========================================
+
+const cityPathCoords = {
+
+  jakarta: [
+    { x: 22, y: 71 },
+    { x: 38, y: 58 },
+    { x: 56, y: 44 },
+    { x: 74, y: 30 }
+  ],
+
+  surabaya: [
+    { x: 20, y: 74 },
+    { x: 41, y: 60 },
+    { x: 60, y: 42 },
+    { x: 76, y: 28 }
+  ],
+
+  yogyakarta: [
+    { x: 24, y: 68 },
+    { x: 43, y: 55 },
+    { x: 59, y: 40 },
+    { x: 72, y: 32 }
+  ],
+
+  jepara: [
+    { x: 25, y: 72 },
+    { x: 44, y: 57 },
+    { x: 61, y: 43 },
+    { x: 75, y: 29 }
+  ]
+};
+
+// ==========================================
+// MEMBUAT TAMPILAN PETA GPS
+// ==========================================
+
+function drawReferenceGPSMap(cityKey) {
+
+  const canvas = document.getElementById("gps-map-canvas");
+
+  if (!canvas || !canvas.getContext) return;
+
+  const ctx = canvas.getContext("2d");
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  ctx.fillStyle = "#f3f4f6";
+  ctx.fillRect(0, 0, w, h);
+
+  // Area taman
+  ctx.fillStyle = "#d9f0d8";
+
+  ctx.beginPath();
+  ctx.roundRect(80, 310, 175, 110, 14);
+  ctx.roundRect(560, 130, 210, 95, 14);
+  ctx.fill();
+
+  // Jalan lokal
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 7;
+
+  for (let x = 110; x < w; x += 130) {
+
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + 35, h);
+    ctx.stroke();
+  }
+
+  for (let y = 110; y < h; y += 110) {
+
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y - 20);
+    ctx.stroke();
+  }
+
+  // Jalan utama
+  ctx.strokeStyle = "#fde047";
+  ctx.lineWidth = 11;
+
+  ctx.beginPath();
+  ctx.moveTo(0, 210);
+  ctx.quadraticCurveTo(460, 70, w, 250);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 9;
+
+  ctx.beginPath();
+  ctx.moveTo(140, h);
+  ctx.lineTo(790, 90);
+  ctx.stroke();
+
+  // Nama jalan
+  ctx.fillStyle = "#4b5563";
+  ctx.font = "600 14px 'Plus Jakarta Sans', sans-serif";
+
+  const cityLabels = {
+
+    jakarta: [
+      "Jl. Kamal Raya",
+      "Jl. Benda Raya",
+      "Kantor Kelurahan",
+      "Area Pengantaran"
+    ],
+
+    surabaya: [
+      "Jl. Tunjungan",
+      "Jl. Gubernur Suryo",
+      "Pusat Kota",
+      "Area Pengantaran"
+    ],
+
+    yogyakarta: [
+      "Jl. Malioboro",
+      "Jl. Margo Utomo",
+      "Tugu Pal Putih",
+      "Area Pengantaran"
+    ],
+
+    jepara: [
+      "Jl. Pemuda",
+      "Jl. R.A. Kartini",
+      "Alun-Alun Kota",
+      "Area Pengantaran"
+    ]
+  };
+
+  const lbls = cityLabels[cityKey] || cityLabels.jakarta;
+
+  ctx.fillText(lbls[0], 430, 385);
+  ctx.fillText(lbls[1], 335, 225);
+  ctx.fillText(lbls[2], 385, 145);
+  ctx.fillText(lbls[3], 605, 345);
+}
+
+// ==========================================
+// INISIALISASI GPS
+// ==========================================
+
+function initMap() {
+
+  const key =
+    document.getElementById("gps-city-select").value || "jakarta";
+
+  drawReferenceGPSMap(key);
+  selectCityRoute(key);
+}
+
+// ==========================================
+// MODE PETA GPS
+// ==========================================
+
+function setMapOverlayMode(modeName, btnEl) {
+
+  document.querySelectorAll(".gps-chip")
+    .forEach(c => c.classList.remove("active"));
+
+  if (btnEl) {
+    btnEl.classList.add("active");
+  }
+
+  document.getElementById("overlay-status-text").innerHTML =
+    `<i class="fa-solid fa-circle-dot"></i> Mode: ${modeName} • GPS Terhubung`;
+}
+
+function highlightMapSearch(q) {
+
+  const clean = q.trim();
+
+  const el = document.getElementById("overlay-status-text");
+
+  if (!clean) {
+
+    el.innerHTML =
+      `<i class="fa-solid fa-circle-dot"></i> Mode: Delivery • Siap Lacak GPS`;
+
+    return;
+  }
+
+  el.innerHTML =
+    `<i class="fa-solid fa-location-dot"></i> Lokasi dicari: <strong>${clean}</strong>`;
+}
+
+// ==========================================
+// MENGHENTIKAN SIMULASI GPS
+// ==========================================
+
+function stopGPSTimer() {
+
+  if (gpsTimer) {
+
+    clearInterval(gpsTimer);
+    gpsTimer = null;
+  }
+
+  segIdx = 0;
+  segStep = 0;
+}
+
+// ==========================================
+// MENGGAMBAR RUTE GPS
+// ==========================================
+
+function syncSvgRoute(pathPts, currentPctIdx) {
+
+  const fullPoly = document.getElementById("svg-full-route");
+  const travPoly = document.getElementById("svg-traveled-route");
+
+  if (!fullPoly || !travPoly) return;
+
+  const toSvg = pt => `${pt.x * 10},${pt.y * 6}`;
+
+  fullPoly.setAttribute(
+    "points",
+    pathPts.map(toSvg).join(" ")
+  );
+
+  const activeSlice = pathPts.slice(
+    0,
+    Math.max(1, currentPctIdx)
+  );
+
+  travPoly.setAttribute(
+    "points",
+    activeSlice.map(toSvg).join(" ")
+  );
+}
+
+// ==========================================
+// MEMILIH RUTE KOTA
+// ==========================================
+
+function selectCityRoute(cityKey) {
+
+  stopGPSTimer();
+
+  drawReferenceGPSMap(cityKey);
+
+  const route =
+    indonesiaRoutes[cityKey] || indonesiaRoutes.jakarta;
+
+  const pathPts =
+    cityPathCoords[cityKey] || cityPathCoords.jakarta;
+
+  const startPt = route.points[0];
+
+  const endPt = pathPts[pathPts.length - 1];
+
+  const startXY = pathPts[0];
+
+  const courierEl = document.getElementById("pin-courier");
+  const destEl = document.getElementById("pin-dest");
+
+  if (courierEl) {
+
+    courierEl.style.left = startXY.x + "%";
+    courierEl.style.top = startXY.y + "%";
+  }
+
+  if (destEl) {
+
+    destEl.style.left = endPt.x + "%";
+    destEl.style.top = endPt.y + "%";
+  }
+
+  syncSvgRoute(pathPts, 1);
+
+  document.getElementById("gps-status-badge").textContent =
+    `Status: Siap di ${route.label}`;
+
+  document.getElementById("gps-current-loc").innerHTML =
+    `<strong>Titik Lokasi:</strong> ${startPt.loc}`;
+
+  document.getElementById("gps-eta-info").innerHTML =
+    `<strong>Estimasi Tiba:</strong> ${route.etaMin} Menit`;
+
+  document.getElementById("gps-lat").textContent =
+    startPt.lat.toFixed(6);
+
+  document.getElementById("gps-lng").textContent =
+    startPt.lng.toFixed(6);
+
+  document.getElementById("gps-speed").textContent =
+    "0 km/jam";
+
+  document.getElementById("gps-progress").textContent =
+    "0%";
+
+  document.getElementById("overlay-coord-badge").textContent =
+    `${startPt.lat.toFixed(6)}, ${startPt.lng.toFixed(6)}`;
+}
+
+// ==========================================
+// MEMPERBARUI NAMA TUJUAN
+// ==========================================
+
+function updateDestLabel() {
+
+  const lbl = document.getElementById("pin-dest-label");
+
+  const val = document
+    .getElementById("gps-dest-input")
+    .value.trim();
+
+  if (lbl) {
+    lbl.textContent = val ? val.slice(0, 18) : "Tujuan";
+  }
+}
+
+// ==========================================
+// MENCARI PESANAN BERDASARKAN ID
+// ==========================================
+
+function loadOrderToGPS() {
+
+  const code = document
+    .getElementById("track-id-input")
+    .value.trim()
+    .toUpperCase();
+
+  const found = orders.find(
+    o => o.id.toUpperCase() === code
+  );
+
+  const summaryEl =
+    document.getElementById("gps-order-summary");
+
+  if (!found) {
+
+    summaryEl.innerHTML =
+      `ID <strong>${code || "-"}</strong> belum terdaftar; menampilkan rute wilayah terpilih.`;
+
+    selectCityRoute(
+      document.getElementById("gps-city-select").value
+    );
+
+    return;
+  }
+
+  document.getElementById("gps-city-select").value =
+    found.city;
+
+  document.getElementById("gps-dest-input").value =
+    found.address;
+
+  updateDestLabel();
+
+  const itemsText = found.items.map(
+    i => `${i.name} (x${i.qty})`
+  ).join(", ");
+
+  summaryEl.innerHTML =
+    `<strong>Order ${found.id}:</strong> ${found.customer} • ${itemsText} (${found.deliveryStatus})`;
+
+  selectCityRoute(found.city);
+}
+
+// ==========================================
+// SIMULASI PERGERAKAN GPS KURIR
+// ==========================================
+
+function startGPSTracking() {
+
+  const key =
+    document.getElementById("gps-city-select").value;
+
+  const route =
+    indonesiaRoutes[key] || indonesiaRoutes.jakarta;
+
+  const pathPts =
+    cityPathCoords[key] || cityPathCoords.jakarta;
+
+  selectCityRoute(key);
+
+  const pts = route.points;
+
+  const totalSegs = pts.length - 1;
+
+  const stepsPerSeg = 10;
+
+  const courierEl =
+    document.getElementById("pin-courier");
+
+  document.getElementById("gps-status-badge").textContent =
+    "Status: Pelacakan GPS Aktif";
+
+  gpsTimer = setInterval(() => {
+
+    if (segIdx >= totalSegs) {
+
+      stopGPSTimer();
+
+      const last = pts[pts.length - 1];
+
+      const lastXY = pathPts[pathPts.length - 1];
+
+      if (courierEl) {
+
+        courierEl.style.left = lastXY.x + "%";
+        courierEl.style.top = lastXY.y + "%";
+      }
+
+      syncSvgRoute(pathPts, pathPts.length);
+
+      document.getElementById("gps-status-badge").textContent =
+        "Status: Pesanan Tiba di Lokasi";
+
+      document.getElementById("gps-current-loc").innerHTML =
+        `<strong>Titik Lokasi:</strong> ${document.getElementById("gps-dest-input").value}`;
+
+      document.getElementById("gps-eta-info").innerHTML =
+        "<strong>Estimasi Tiba:</strong> Tiba di Tujuan";
+
+      document.getElementById("gps-speed").textContent =
+        "0 km/jam";
+
+      document.getElementById("gps-progress").textContent =
+        "100%";
+
+      document.getElementById("overlay-coord-badge").textContent =
+        `${last.lat.toFixed(6)}, ${last.lng.toFixed(6)}`;
+
+      return;
+    }
+
+    const a = pts[segIdx];
+    const b = pts[segIdx + 1];
+
+    const xyA = pathPts[segIdx];
+    const xyB = pathPts[segIdx + 1];
+
+    segStep += 1 / stepsPerSeg;
+
+    const t = Math.min(segStep, 1);
+
+    const lat = a.lat + (b.lat - a.lat) * t;
+    const lng = a.lng + (b.lng - a.lng) * t;
+
+    const x = xyA.x + (xyB.x - xyA.x) * t;
+    const y = xyA.y + (xyB.y - xyA.y) * t;
+
+    if (courierEl) {
+
+      courierEl.style.left = x.toFixed(2) + "%";
+      courierEl.style.top = y.toFixed(2) + "%";
+    }
+
+    syncSvgRoute(pathPts, segIdx + 2);
+
+    const ratio = (segIdx + t) / totalSegs;
+
+    const pct = Math.min(
+      100,
+      Math.round(ratio * 100)
+    );
+
+    const remMin = Math.max(
+      1,
+      Math.ceil(route.etaMin * (1 - ratio))
+    );
+
+    document.getElementById("gps-current-loc").innerHTML =
+      `<strong>Titik Lokasi:</strong> ${b.loc}`;
+
+    document.getElementById("gps-eta-info").innerHTML =
+      `<strong>Estimasi Tiba:</strong> ${remMin} Menit`;
+
+    document.getElementById("gps-lat").textContent =
+      lat.toFixed(6);
+
+    document.getElementById("gps-lng").textContent =
+      lng.toFixed(6);
+
+    document.getElementById("gps-speed").textContent =
+      "30 km/jam";
+
+    document.getElementById("gps-progress").textContent =
+      pct + "%";
+
+    document.getElementById("overlay-coord-badge").textContent =
+      `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+
+    if (segStep >= 1) {
+
+      segIdx++;
+      segStep = 0;
+    }
+
+  }, 450);
+}
+
+// ==========================================
+// GPS PERANGKAT PENGGUNA
+// ==========================================
+
+function useMyDeviceGPS() {
+
+  if (!("geolocation" in navigator)) {
+
+    alert("Browser tidak mendukung layanan GPS.");
+    return;
+  }
+
+  stopGPSTimer();
+
+  navigator.geolocation.getCurrentPosition(
+
+    pos => {
+
+      const {
+        latitude,
+        longitude,
+        accuracy
+      } = pos.coords;
+
+      const courierEl =
+        document.getElementById("pin-courier");
+
+      if (courierEl) {
+
+        courierEl.style.left = "50%";
+        courierEl.style.top = "50%";
+      }
+
+      document.getElementById("gps-status-badge").textContent =
+        "Status: GPS Perangkat Terhubung";
+
+      document.getElementById("gps-current-loc").innerHTML =
+        `<strong>Titik Lokasi:</strong> GPS Saya (Akurasi ±${Math.round(accuracy)} m)`;
+
+      document.getElementById("gps-lat").textContent =
+        latitude.toFixed(6);
+
+      document.getElementById("gps-lng").textContent =
+        longitude.toFixed(6);
+
+      document.getElementById("overlay-coord-badge").textContent =
+        `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`;
+    },
+
+    () => {
+      alert("Izin lokasi GPS tidak aktif atau ditolak.");
+    },
+
+    {
+      enableHighAccuracy: true
+    }
+  );
+}
+
+// ==========================================
+// PETA INDONESIA
+// ==========================================
+
+function showFullIndonesiaMap() {
+
+  stopGPSTimer();
+
+  document.getElementById("gps-status-badge").textContent =
+    "Status: Peta GPS Indonesia Aktif";
+
+  setMapOverlayMode(
+    "GPS Indonesia",
+    document.querySelectorAll(".gps-chip")[2]
+  );
+}
+
+// ==========================================
+// RESET GPS
+// ==========================================
+
+function resetGPSTracking() {
+
+  selectCityRoute(
+    document.getElementById("gps-city-select").value
+  );
+}
+
+// ==========================================
+// TAMBAH PRODUK BARU
+// ==========================================
+
+function addNewRotiProduct(e) {
+
+  e.preventDefault();
+
+  const name = document
+    .getElementById("new-roti-name")
+    .value.trim();
+
+  const category = document
+    .getElementById("new-roti-cat")
+    .value;
+
+  const price = parseInt(
+    document.getElementById("new-roti-price").value,
+    10
+  );
+
+  const desc = document
+    .getElementById("new-roti-desc")
+    .value.trim();
+
+  rotiCatalog.unshift({
+
+    id: Date.now(),
+
+    name,
+
+    category,
+
+    price,
+
+    img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=600&q=80",
+
+    desc
+  });
+
+  renderRotiCards(
+    rotiCatalog.slice(0, 4),
+    "home-featured-grid"
+  );
+
+  filterRoti(
+    currentFilter,
+    document.querySelector(".filter-chip.active")
+  );
+
+  e.target.reset();
+
+  alert(`Produk "${name}" berhasil ditambahkan ke katalog.`);
+}
+
+// ==========================================
+// MENAMPILKAN PANEL ADMIN
+// ==========================================
+
+function renderAdmin() {
+
+  const totalOrders = orders.length;
+
+  const totalRev = orders.reduce(
+    (s, o) => s + o.total,
+    0
+  );
+
+  const activeDeliv = orders.filter(
+    o => o.deliveryStatus === "Dalam Pengantaran GPS"
+  ).length;
+
+  document.getElementById("admin-total-orders").textContent =
+    totalOrders;
+
+  document.getElementById("admin-total-revenue").textContent =
+    formatRp(totalRev);
+
+  document.getElementById("admin-active-deliveries").textContent =
+    activeDeliv;
+
+  const tbody =
+    document.getElementById("admin-orders-tbody");
+
+  tbody.innerHTML = orders.map(o => {
+
+    const itemsStr = o.items.map(
+      i => `${i.name} (x${i.qty})`
+    ).join(", ");
+
+    const badgeCls =
+      o.paidStatus === "Lunas"
+        ? "badge-paid"
+        : "badge-process";
+
+    return `
+      <tr>
+
+        <td>
+          <strong>${o.id}</strong>
+        </td>
+
+        <td>
+          <div style="font-weight:700;">
+            ${o.customer}
+          </div>
+
+          <small style="color:var(--text-muted);">
+            ${o.address} (${o.city.toUpperCase()})
+          </small>
+        </td>
+
+        <td>${itemsStr}</td>
+
+        <td>
+          <strong>${formatRp(o.total)}</strong>
+        </td>
+
+        <td>
+          <span class="badge ${badgeCls}">
+            ${o.paidStatus} • ${o.payment}
+          </span>
+        </td>
+
+        <td>
+          <select
+            onchange="updateOrderStatus('${o.id}',this.value)"
+            style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-size:12px;"
+          >
+
+            <option value="Disiapkan di Toko"
+              ${o.deliveryStatus === "Disiapkan di Toko" ? "selected" : ""}>
+              Disiapkan di Toko
+            </option>
+
+            <option value="Dalam Pengantaran GPS"
+              ${o.deliveryStatus === "Dalam Pengantaran GPS" ? "selected" : ""}>
+              Dalam Pengantaran GPS
+            </option>
+
+            <option value="Selesai Diterima"
+              ${o.deliveryStatus === "Selesai Diterima" ? "selected" : ""}>
+              Selesai Diterima
+            </option>
+
+          </select>
+        </td>
+
+        <td>
+          <button
+            type="button"
+            class="btn-secondary"
+            style="padding:6px 12px;font-size:11.5px;"
+            onclick="openOrderInGPS('${o.id}')"
+          >
+            <i class="fa-solid fa-location-dot"></i>
+            Pantau GPS
+          </button>
+        </td>
+
+      </tr>
+    `;
+
+  }).join("");
+}
+
+// ==========================================
+// MEMPERBARUI STATUS PESANAN
+// ==========================================
+
+function updateOrderStatus(orderId, newStatus) {
+
+  const target = orders.find(
+    o => o.id === orderId
+  );
+
+  if (target) {
+
+    target.deliveryStatus = newStatus;
+
+    renderAdmin();
+  }
+}
+
+// ==========================================
+// MEMBUKA PESANAN DI HALAMAN GPS
+// ==========================================
+
+function openOrderInGPS(orderId) {
+
+  document.getElementById("track-id-input").value =
+    orderId;
+
+  switchPage("lacak");
+
+  setTimeout(() => {
+    loadOrderToGPS();
+  }, 200);
+}
+
+// ==========================================
+// MENJALANKAN PROGRAM SAAT WEBSITE DIBUKA
+// ==========================================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+  renderRotiCards(
+    rotiCatalog.slice(0, 4),
+    "home-featured-grid"
+  );
+
+  renderRotiCards(
+    rotiCatalog,
+    "catalog-roti-grid"
+  );
+
+  updateCartBadge();
+
+  renderAdmin();
+
+});
+</script>
